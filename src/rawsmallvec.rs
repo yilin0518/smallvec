@@ -124,10 +124,13 @@ impl<Item, const INLINE: usize> RawSmallVec<Item, INLINE> {
 
     /// # Safety
     ///
-    /// `new_capacity` must be non zero, and greater or equal to the length.
-    /// Item must not be a ZST.
+    /// - `new_capacity` must be non zero, and greater or equal to the length.
+    /// - Item must not be a ZST.
+    /// - `length.is_spilled()` must be `true` if and only if `self.heap` is the active member.
+    /// - If `length.is_spilled()` is `false`, `length.len()` must be less than or equal to `INLINE`.
+    /// - If `length.is_spilled()` is `true`, `self.heap` must denote a block of memory currently
+    ///   allocated via `allocator` that fits `Layout::array::<Item>(self.heap.len())`.
     ///
-    /// the allocator must be the same one the data was allocated with
     #[inline]
     pub unsafe fn try_grow_raw<Heap: Allocator>(
         &mut self,

@@ -345,7 +345,7 @@ impl<Item, const INLINE: usize, Heap: Allocator> SmallVec<Item, INLINE, Heap> {
     /// # Safety
     ///
     /// `new_len <= self.capacity()` must be true, and all the elements in the
-    /// range `..self.length` must be initialized.
+    /// range `..new_len` must be initialized.
     #[inline(always)]
     pub unsafe fn set_len(&mut self, new_len: usize) {
         self.length = LocatedLength::new(new_len, self.length.is_spilled());
