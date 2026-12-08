@@ -490,6 +490,7 @@ impl<Item, const INLINE: usize, Heap: Allocator> SmallVec<Item, INLINE, Heap> {
     /// assert_eq!(ones.len(), 3);
     /// ```
     #[inline]
+    #[track_caller]
     pub fn extract_if<F, R>(&mut self, range: R, filter: F) -> ExtractIf<'_, Item, INLINE, F, Heap>
     where
         F: FnMut(&mut Item) -> bool,
@@ -1329,15 +1330,6 @@ impl<Item, const INLINE: usize, Heap: Allocator + Clone> SmallVec<Item, INLINE, 
     /// # Panics
     ///
     /// Panics if `at > length`.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// let mut vec = vec![1, 2, 3];
-    /// let vec2 = vec.split_off(1);
-    /// assert_eq!(vec, [1]);
-    /// assert_eq!(vec2, [2, 3]);
-    /// ```
     #[inline]
     #[track_caller]
     pub fn split_off(&mut self, at: usize) -> Self {

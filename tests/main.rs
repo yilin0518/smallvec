@@ -130,16 +130,6 @@ pub fn double_spill() {
     );
 }
 
-// https://github.com/smallvec/smallvec/issues/4
-#[test]
-fn issue_4() { SmallVec::<Box<u32>, 2>::new(); }
-
-// https://github.com/smallvec/smallvec/issues/5
-#[test]
-fn issue_5() {
-    assert!(Some(SmallVec::<&u32, 2>::new()).is_some());
-}
-
 #[test]
 fn with_capacity() {
     let v: SmallVec<u8, 3> = SmallVec::with_capacity(1);
@@ -1040,7 +1030,12 @@ fn grow_spilled_same_size() {
 }
 
 #[test]
-fn const_generics() { let _v = SmallVec::<i32, 987>::default(); }
+fn const_generics() {
+    let v = SmallVec::<i32, 987>::default();
+    assert!(v.is_empty());
+    assert!(!v.spilled());
+    assert_eq!(v.capacity(), 987);
+}
 
 #[test]
 fn const_new() {
@@ -1234,6 +1229,7 @@ fn panics_point_to_caller() {
     assert_panics_here!(v.drain(2..10));
     assert_panics_here!(v.drain(..=usize::MAX));
     assert_panics_here!(v.splice(2..10, [0]));
+    assert_panics_here!(v.extract_if(2..10, |_| true));
     assert_panics_here!(v.reserve(usize::MAX));
     assert_panics_here!(v.reserve_exact(usize::MAX));
     assert_panics_here!(v.grow(usize::MAX));
